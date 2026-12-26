@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { ProjectWorldId } from "../../projectsConfig";
 import { usePortfolioSettings } from "../../../../../components/PortfolioContext";
 import { WebGLErrorBoundary } from "../../../../../components/WebGLErrorBoundary";
@@ -32,6 +32,15 @@ export const ProjectBackdrop: React.FC<{ projectId: ProjectWorldId }> = ({ proje
   const { shouldRender3D, reducedMotion } = usePortfolioSettings();
   const [rlMode, setRlMode] = useState<"dqn" | "fixed">("dqn");
   const [emergency, setEmergency] = useState<boolean>(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsDesktopViewport(window.innerWidth >= 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   if (projectId === "rl-traffic") {
     return (
@@ -65,7 +74,7 @@ export const ProjectBackdrop: React.FC<{ projectId: ProjectWorldId }> = ({ proje
         </div>
 
         <div className="h-56 sm:h-64 w-full">
-          {shouldRender3D ? (
+          {shouldRender3D && isDesktopViewport ? (
             <WebGLErrorBoundary fallback={<RLFallback mode={rlMode} />}>
               <Suspense fallback={<RLFallback mode={rlMode} />}>
                 <RLIntersectionScene mode={rlMode} emergency={emergency} />

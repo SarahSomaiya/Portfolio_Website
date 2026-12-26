@@ -80,6 +80,29 @@ export const ResearchNavigation: React.FC<ResearchNavigationProps> = ({
         </div>
       </div>
 
+      {/* Compact Mobile Paper Switcher */}
+      <div className="flex items-center gap-1.5 overflow-x-auto border-t border-[#E6C79C]/10 px-4 py-2 md:hidden">
+        {RESEARCH_PAPERS.map((paper) => {
+          const active = selectedPaperId === paper.id;
+          return (
+            <button
+              key={paper.id}
+              type="button"
+              onClick={() => onSelectPaper(paper.id)}
+              className={`shrink-0 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition ${
+                active
+                  ? "border border-[#E6C79C]/45 bg-[#3B0D18]/75 text-[#FAF6EE]"
+                  : "border border-[#E6C79C]/15 bg-white/[0.03] text-[#D6C9B8]/80"
+              }`}
+            >
+              {paper.id === "adversarial-fuzzy-racing"
+                ? "Adversarial Racing"
+                : "ACO Swarm"}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Reading progress bar when viewing a paper */}
       {selectedPaperId && (
         <div className="h-[2px] w-full bg-white/10">

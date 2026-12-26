@@ -1,12 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { useLocalClock } from "../hooks/useDeviceStatus";
 
 export const ClockApp: React.FC = () => {
-  const [now, setNow] = useState<Date>(() => new Date());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
+  const { now, timeZone, locale } = useLocalClock("second");
 
   const seconds = now.getSeconds();
   const minutes = now.getMinutes();
@@ -16,17 +12,19 @@ export const ClockApp: React.FC = () => {
   const minDeg = minutes * 6 + seconds * 0.1;
   const hourDeg = hours * 30 + minutes * 0.5;
 
-  const timeString = new Intl.DateTimeFormat(undefined, {
+  const timeString = new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
+    timeZone,
   }).format(now);
 
-  const dateString = new Intl.DateTimeFormat(undefined, {
+  const dateString = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone,
   }).format(now);
 
   return (

@@ -346,7 +346,7 @@ export const EducationApp: React.FC<EducationAppProps> = ({
       </header>
 
       {/* Main Content Stage */}
-      <div className="relative z-10 flex flex-1 flex-col justify-between overflow-y-auto overflow-x-hidden px-5 py-5 sm:px-9 sm:py-6">
+      <div className="relative z-10 flex flex-1 flex-col justify-between overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-9 sm:py-6">
         {/* Top / Center Spotlight Showcase */}
         <div className="relative mx-auto flex w-full max-w-5xl flex-1 items-center py-2 sm:py-3">
           <AnimatePresence mode="wait" custom={direction}>
@@ -400,7 +400,7 @@ export const EducationApp: React.FC<EducationAppProps> = ({
                     transition={{ duration: 0.4, delay: 0.1 }}
                     className="mt-2.5 flex items-baseline gap-3"
                   >
-                    <span className="font-editorial text-[58px] font-semibold italic leading-[0.95] tracking-tight text-[#FAF6EE] sm:text-[74px]">
+                    <span className="font-editorial text-[48px] font-semibold italic leading-[0.95] tracking-tight text-[#FAF6EE] sm:text-[74px]">
                       <AnimatedScoreCounter
                         start={current.metricStart}
                         target={current.metricTarget}

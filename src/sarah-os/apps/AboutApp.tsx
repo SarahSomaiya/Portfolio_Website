@@ -169,18 +169,18 @@ export const AboutMeApp: React.FC<AboutMeAppProps> = ({
   return (
     <div className="flex h-full w-full flex-col bg-[#F7F4EE] text-[#18181B] md:flex-row md:overflow-hidden">
       {/* LEFT SIDE: Vertical ABOUT ME Rail + Anchored Editorial Portrait */}
-      <aside className="relative flex h-[310px] w-full shrink-0 border-b border-[#18181B]/12 bg-[#EFEAE0] sm:h-[360px] md:h-full md:w-[43%] md:border-b-0 md:border-r">
+      <aside className="relative flex h-[240px] min-[375px]:h-[280px] w-full shrink-0 border-b border-[#18181B]/12 bg-[#EFEAE0] sm:h-[340px] md:h-full md:w-[43%] md:border-b-0 md:border-r">
         {/* Oversized Vertical ABOUT ME Edge Typography */}
         <div
           aria-hidden="true"
-          className="flex w-11 sm:w-14 shrink-0 items-center justify-center border-r border-[#18181B]/12 bg-[#EAE3D5] select-none overflow-hidden"
+          className="flex w-9 sm:w-14 shrink-0 items-center justify-center border-r border-[#18181B]/12 bg-[#EAE3D5] select-none overflow-hidden"
         >
           <motion.span
             initial={reducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.1 }}
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-            className="font-editorial text-2xl sm:text-3xl font-semibold uppercase tracking-[0.28em] text-[#18181B]/80 whitespace-nowrap"
+            className="font-editorial text-xl sm:text-3xl font-semibold uppercase tracking-[0.28em] text-[#18181B]/80 whitespace-nowrap"
           >
             ABOUT ME
           </motion.span>
@@ -219,7 +219,7 @@ export const AboutMeApp: React.FC<AboutMeAppProps> = ({
       </aside>
 
       {/* RIGHT SIDE: Editorial Typography, Hybrid Intro, Interests, Quick Details & Actions */}
-      <div className="flex-1 md:h-full md:overflow-y-auto px-6 py-7 sm:px-9 sm:py-9">
+      <div className="flex-1 md:h-full md:overflow-y-auto px-4 py-5 sm:px-9 sm:py-9">
         <div className="mx-auto max-w-xl space-y-7">
           {/* Editorial Issue Eyebrow */}
           <div className="flex items-center justify-between border-b border-[#18181B]/12 pb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#B45309]">
@@ -335,7 +335,7 @@ export const AboutMeApp: React.FC<AboutMeAppProps> = ({
                 href={RESUME_PDF_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex w-full items-center justify-between rounded-xl bg-[#18181B] px-5 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FAF8F4] shadow-sm transition hover:bg-[#B45309] focus:outline-none focus:ring-2 focus:ring-[#B45309]/50"
+                className="group inline-flex min-h-[44px] w-full items-center justify-between rounded-xl bg-[#18181B] px-4 sm:px-5 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FAF8F4] shadow-sm transition hover:bg-[#B45309] focus:outline-none focus:ring-2 focus:ring-[#B45309]/50"
               >
                 <span className="inline-flex items-center gap-2.5">
                   <Download className="h-3.5 w-3.5 text-[#FDE68A]" />

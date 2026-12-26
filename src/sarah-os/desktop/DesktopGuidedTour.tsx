@@ -95,15 +95,20 @@ export const DesktopGuidedTour: React.FC<DesktopGuidedTourProps> = ({
       return;
     }
 
-    const el = document.querySelector<HTMLElement>(
-      `[data-tour-id="${step.targetId}"]`
+    const candidates = Array.from(
+      document.querySelectorAll<HTMLElement>(`[data-tour-id="${step.targetId}"]`)
     );
-    if (!el) {
+    const visibleTarget =
+      candidates.find((node) => node.offsetParent !== null) ??
+      Array.from(document.querySelectorAll<HTMLElement>('[data-tour-id="more"]')).find(
+        (node) => node.offsetParent !== null
+      );
+    if (!visibleTarget) {
       setLayout(null);
       return;
     }
 
-    const rect = el.getBoundingClientRect();
+    const rect = visibleTarget.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const cardWidth = Math.min(340, vw - 24);

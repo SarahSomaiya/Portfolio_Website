@@ -55,7 +55,7 @@ export const ProjectVault: React.FC<ProjectVaultProps> = ({
         }}
       />
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-5xl flex-col justify-between px-5 py-5 sm:px-8 sm:py-6">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-5xl flex-col justify-between overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-8 sm:py-6">
         {/* Vault Header */}
         <motion.header
           initial={reducedMotion ? false : { opacity: 0, y: 10 }}

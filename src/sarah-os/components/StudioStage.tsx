@@ -18,18 +18,21 @@ const CameraRig: React.FC<{ phase: OpeningPhase; reducedMotion: boolean }> = ({
   reducedMotion,
 }) => {
   const lookAtRef = useRef(new THREE.Vector3(0, 0.12, 0));
+  const initializedRef = useRef<boolean>(false);
 
-  useFrame(({ camera, pointer }, delta) => {
+  useFrame(({ camera, pointer, size }, delta) => {
     const dt = Math.min(delta, 0.05);
+    const aspect = size.width / Math.max(1, size.height);
+    const isPortrait = aspect < 1;
 
     // Closed: centered hero 3/4 framing showcasing floating laptop + full-screen neural backdrop
     // Activating / Opening / Keyboard-Sweep: frontal perspective revealing full keyboard light sweep
     // Booting / Login / Authorized: frames display cleanly
     // Entering: zooms smoothly into screen
-    const parallaxX = phase === "closed" && !reducedMotion ? pointer.x * 0.22 : 0;
-    const parallaxY = phase === "closed" && !reducedMotion ? pointer.y * 0.12 : 0;
+    const parallaxX = phase === "closed" && !reducedMotion && size.width >= 768 ? pointer.x * 0.22 : 0;
+    const parallaxY = phase === "closed" && !reducedMotion && size.width >= 768 ? pointer.y * 0.12 : 0;
 
-    const targetPos =
+    const baseTargetPos =
       phase === "closed"
         ? new THREE.Vector3(1.88 + parallaxX, 1.32 + parallaxY, 3.28)
         : phase === "activating" || phase === "opening"
@@ -49,7 +52,25 @@ const CameraRig: React.FC<{ phase: OpeningPhase; reducedMotion: boolean }> = ({
         ? new THREE.Vector3(0, 1.02, -0.58)
         : new THREE.Vector3(0, 1.08, -0.58);
 
-    if (reducedMotion) {
+    // Pull camera back & widen FOV cleanly on portrait viewports so the full laptop fits without horizontal clipping
+    const targetFov = isPortrait ? 50 : 36;
+    const persp = camera as THREE.PerspectiveCamera;
+    if (Math.abs(persp.fov - targetFov) > 0.1) {
+      persp.fov = targetFov;
+      persp.updateProjectionMatrix();
+    }
+
+    const distScale =
+      isPortrait && phase !== "entering" && phase !== "desktop"
+        ? Math.min(2.65, Math.max(1.25, 1.15 / aspect))
+        : 1;
+    const targetPos =
+      distScale === 1
+        ? baseTargetPos
+        : targetLook.clone().add(baseTargetPos.clone().sub(targetLook).multiplyScalar(distScale));
+
+    if (reducedMotion || !initializedRef.current) {
+      initializedRef.current = true;
       camera.position.copy(targetPos);
       lookAtRef.current.copy(targetLook);
     } else {
@@ -68,11 +89,12 @@ const CameraRig: React.FC<{ phase: OpeningPhase; reducedMotion: boolean }> = ({
 const DynamicNeuralLights: React.FC<{
   phase: OpeningPhase;
   reducedMotion: boolean;
-}> = ({ phase, reducedMotion }) => {
+  isMobile: boolean;
+}> = ({ phase, reducedMotion, isMobile }) => {
   const rimLightRef = useRef<THREE.PointLight>(null);
 
   useFrame(({ pointer }) => {
-    if (rimLightRef.current && !reducedMotion) {
+    if (rimLightRef.current && !reducedMotion && !isMobile) {
       rimLightRef.current.position.x = THREE.MathUtils.lerp(
         rimLightRef.current.position.x,
         -2.6 + pointer.x * 0.9,
@@ -94,8 +116,8 @@ const DynamicNeuralLights: React.FC<{
         intensity={1.95}
         color="#F5F1FF"
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={isMobile ? 512 : 1024}
+        shadow-mapSize-height={isMobile ? 512 : 1024}
       />
       {/* Purple & Neon Magenta Rim Lighting */}
       <spotLight
@@ -133,9 +155,15 @@ export const StudioStage: React.FC<StudioStageProps> = ({
   const [isCompact, setIsCompact] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth < 900 : false
   );
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
 
   useEffect(() => {
-    const onResize = () => setIsCompact(window.innerWidth < 900);
+    const onResize = () => {
+      setIsCompact(window.innerWidth < 900);
+      setIsMobile(window.innerWidth < 768);
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -143,20 +171,21 @@ export const StudioStage: React.FC<StudioStageProps> = ({
   return (
     <Canvas
       shadows
-      dpr={[1, 2]}
+      dpr={isMobile ? [1, 1.5] : [1, 2]}
       camera={{ position: [1.88, 1.32, 3.28], fov: 36 }}
       gl={{
         antialias: true,
         alpha: true,
+        powerPreference: isMobile ? "default" : "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.08,
       }}
     >
       <CameraRig phase={phase} reducedMotion={reducedMotion} />
-      <DynamicNeuralLights phase={phase} reducedMotion={reducedMotion} />
+      <DynamicNeuralLights phase={phase} reducedMotion={reducedMotion} isMobile={isMobile} />
 
       {/* Procedural softbox & purple rim reflections for realistic silver aluminum */}
-      <Environment resolution={256}>
+      <Environment resolution={isMobile ? 128 : 256}>
         <group rotation={[-Math.PI / 3, 0, 0]}>
           <Lightformer
             form="rect"
@@ -212,6 +241,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
         scale={9.5}
         blur={2.4}
         far={3.2}
+        frames={isMobile ? 1 : Infinity}
         color="#090414"
       />
     </Canvas>

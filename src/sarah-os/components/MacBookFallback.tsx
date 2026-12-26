@@ -24,7 +24,7 @@ export const MacBookFallback: React.FC<MacBookFallbackProps> = ({
   const isClosed = phase === "closed" || phase === "activating";
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center px-6">
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden px-4 sm:px-6">
       {isClosed ? (
         <motion.button
           type="button"
@@ -47,7 +47,7 @@ export const MacBookFallback: React.FC<MacBookFallbackProps> = ({
           className="group relative flex w-full max-w-md flex-col items-center focus:outline-none"
         >
           {/* Floating 2.5D Silver Laptop with Purple Rim Highlights */}
-          <div className="relative z-10 h-44 w-full rounded-[22px] border border-[#C4A7FF]/40 bg-gradient-to-br from-[#F5F1FF] via-[#C7CBD5] to-[#8B5CF6]/55 p-[1.5px] shadow-[0_28px_70px_rgba(139,92,246,0.28)] transition-transform duration-500 group-hover:-translate-y-1.5">
+          <div className="relative z-10 h-40 sm:h-44 w-full rounded-[22px] border border-[#C4A7FF]/40 bg-gradient-to-br from-[#F5F1FF] via-[#C7CBD5] to-[#8B5CF6]/55 p-[1.5px] shadow-[0_28px_70px_rgba(139,92,246,0.28)] transition-transform duration-500 group-hover:-translate-y-1.5">
             <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[20.5px] bg-gradient-to-b from-[#D2D6E0] via-[#B4BAC8] to-[#8D92A6]">
               {/* Custom SARAH PORTFOLIO Geometric Ring Emblem */}
               <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#F5F1FF]/80 bg-[#8B5CF6]/25 shadow-[0_0_24px_rgba(196,167,255,0.65)]">
@@ -65,18 +65,18 @@ export const MacBookFallback: React.FC<MacBookFallbackProps> = ({
             <motion.div
               animate={reducedMotion ? undefined : { opacity: [0.55, 0.9, 0.55] }}
               transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
-              className="h-10 w-72 rounded-full border border-[#C4A7FF]/45 bg-[#17102B]/55 shadow-[0_0_45px_rgba(139,92,246,0.35)] [transform:rotateX(65deg)]"
+              className="h-9 sm:h-10 w-60 sm:w-72 rounded-full border border-[#C4A7FF]/45 bg-[#17102B]/55 shadow-[0_0_45px_rgba(139,92,246,0.35)] [transform:rotateX(65deg)]"
             />
             <motion.div
               animate={reducedMotion ? undefined : { opacity: [0.35, 0.72, 0.35] }}
               transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-              className="absolute h-16 w-96 rounded-full border border-[#8B5CF6]/30 [transform:rotateX(68deg)]"
+              className="absolute h-14 sm:h-16 w-72 sm:w-96 rounded-full border border-[#8B5CF6]/30 [transform:rotateX(68deg)]"
             />
           </div>
         </motion.button>
       ) : (
-        <div className="relative flex h-64 w-full max-w-lg flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#8B5CF6]/40 bg-[#0A0716] px-6 shadow-[0_0_65px_rgba(139,92,246,0.28)]">
-          <p className="font-satisfy text-3xl text-[#F5F1FF]">
+        <div className="relative flex h-56 sm:h-64 w-full max-w-lg flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#8B5CF6]/40 bg-[#0A0716] px-5 sm:px-6 shadow-[0_0_65px_rgba(139,92,246,0.28)]">
+          <p className="font-satisfy text-2xl sm:text-3xl text-[#F5F1FF]">
             Sarah Portfolio
           </p>
           <p className="mt-2 font-nunito text-[13px] font-medium text-[#C4A7FF]">
@@ -86,7 +86,7 @@ export const MacBookFallback: React.FC<MacBookFallbackProps> = ({
           </p>
 
           {/* Left-to-right keyboard sweep bar in 2D fallback */}
-          <div className="mt-5 h-1.5 w-64 overflow-hidden rounded-full bg-white/10">
+          <div className="mt-5 h-1.5 w-full max-w-[256px] overflow-hidden rounded-full bg-white/10">
             <motion.div
               initial={{ x: "-100%" }}
               animate={{ x: "0%" }}

@@ -99,7 +99,7 @@ const SceneCursorGuide: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion 
           )}
         </div>
 
-        <span className="rounded-full border border-[#C4A7FF]/25 bg-[#17102B]/70 px-3.5 py-1 font-nunito text-[11.5px] font-semibold tracking-[0.02em] text-[#F5F1FF]/95 backdrop-blur-md shadow-[0_0_18px_rgba(139,92,246,0.28)]">
+        <span className="whitespace-nowrap rounded-full border border-[#C4A7FF]/25 bg-[#17102B]/70 px-3.5 py-1 font-nunito text-[11.5px] font-semibold tracking-[0.02em] text-[#F5F1FF]/95 backdrop-blur-md shadow-[0_0_18px_rgba(139,92,246,0.28)]">
           Initialize Workspace
         </span>
       </div>
@@ -293,7 +293,7 @@ export const SarahOSOpening: React.FC = () => {
   const isEntering = phase === "entering";
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#040614] text-[#F5F1FF]">
+    <main className="relative h-screen h-[100dvh] w-screen overflow-hidden bg-[#040614] text-[#F5F1FF]">
       {/* Full-Viewport Observatory Deep Midnight Indigo, Slate-Blue & Violet Atmospheric Foundation */}
       <div
         aria-hidden="true"
@@ -318,11 +318,11 @@ export const SarahOSOpening: React.FC = () => {
 
       {/* Overlay Top Controls (Floats directly over full-screen 3D scene) */}
       <header
-        className={`fixed inset-x-0 top-0 z-30 flex items-center justify-between px-5 py-4 sm:px-8 transition-opacity duration-500 ${
+        className={`fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 py-3.5 sm:px-8 sm:py-4 transition-opacity duration-500 ${
           isEntering ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <span
             className={`h-2 w-2 rounded-full transition-colors duration-500 ${
               phase === "closed"
@@ -333,7 +333,7 @@ export const SarahOSOpening: React.FC = () => {
           <div className="flex items-baseline gap-2.5">
             <span
               style={{ fontFamily: "'Satisfy', Georgia, cursive" }}
-              className="font-satisfy text-[21px] sm:text-[24px] leading-none text-[#F5F1FF] drop-shadow-[0_2px_10px_rgba(139,92,246,0.35)]"
+              className="whitespace-nowrap font-satisfy text-[17px] min-[375px]:text-[20px] sm:text-[24px] leading-none text-[#F5F1FF] drop-shadow-[0_2px_10px_rgba(139,92,246,0.35)]"
             >
               Sarah Portfolio
             </span>
@@ -359,7 +359,7 @@ export const SarahOSOpening: React.FC = () => {
                   volumeRef.current
                 );
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#D946EF]/60 bg-[#17102B]/85 px-3 py-1 font-nunito text-[11.5px] font-semibold text-[#F5F1FF] shadow-[0_0_18px_rgba(217,70,239,0.28)] backdrop-blur-md transition hover:border-[#C4A7FF] hover:bg-[#8B5CF6]/30"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D946EF]/60 bg-[#17102B]/85 px-2.5 sm:px-3 py-1 font-nunito text-[10.5px] sm:text-[11.5px] font-semibold text-[#F5F1FF] shadow-[0_0_18px_rgba(217,70,239,0.28)] backdrop-blur-md transition hover:border-[#C4A7FF] hover:bg-[#8B5CF6]/30"
               title="Enable cinematic intro soundtrack"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#D946EF] animate-pulse" />
@@ -403,13 +403,18 @@ export const SarahOSOpening: React.FC = () => {
         role={phase === "closed" ? "button" : undefined}
         tabIndex={phase === "closed" ? 0 : -1}
         aria-label={phase === "closed" ? "Initialize workspace" : undefined}
+        onClick={() => {
+          if (phase === "closed") startOpening();
+        }}
         onKeyDown={(e) => {
           if (phase === "closed" && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault();
             startOpening();
           }
         }}
-        className="relative flex h-full w-full items-center justify-center focus:outline-none"
+        className={`relative flex h-full w-full items-center justify-center focus:outline-none ${
+          phase === "closed" ? "cursor-pointer touch-manipulation" : ""
+        }`}
       >
         <div
           className={`absolute inset-0 transition-opacity duration-700 ${

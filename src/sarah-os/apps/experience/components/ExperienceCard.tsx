@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Cpu, ScatterChart } from "lucide-react";
 import { ExperienceConfig, ExperienceId } from "../experienceConfig";
@@ -30,7 +30,16 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   reducedMotion,
 }) => {
   const [hovered, setHovered] = useState<boolean>(false);
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
   const isOdd = index % 2 === 1;
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   return (
     <motion.div
@@ -69,7 +78,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
               }
         }
         style={{
-          rotate: reducedMotion ? 0 : hovered ? 0 : exp.tiltDeg,
+          rotate: reducedMotion || isMobile ? 0 : hovered ? 0 : exp.tiltDeg,
           borderColor:
             hovered || isLastVisited ? `${exp.accentHex}88` : "rgba(255,255,255,0.12)",
           boxShadow:
@@ -125,9 +134,9 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
               {exp.shortDescription}
             </p>
 
-            {/* Hover / Focus Progressive Metadata Peek */}
+            {/* Progressive / Touch-Friendly Technology Chips */}
             <div className="flex flex-wrap gap-1.5 pt-1">
-              {exp.technologies.slice(0, hovered ? 6 : 4).map((tech) => (
+              {exp.technologies.slice(0, hovered || isMobile ? 6 : 4).map((tech) => (
                 <span
                   key={tech}
                   className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-slate-300"
@@ -151,7 +160,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
                 backgroundColor: `${exp.accentHex}1F`,
                 color: exp.accentHex,
               }}
-              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider transition hover:brightness-125 focus:outline-none focus:ring-2 focus:ring-violet-400/60"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider transition hover:brightness-125 focus:outline-none focus:ring-2 focus:ring-violet-400/60"
             >
               <span>EXPLORE EXPERIENCE</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

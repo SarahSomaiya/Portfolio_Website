@@ -284,7 +284,7 @@ export const SkillsApp: React.FC<SkillsAppProps> = ({
         <main
           role="tabpanel"
           aria-label={selectedDomain.title}
-          className="flex-1 overflow-y-auto overflow-x-hidden p-5 sm:p-7"
+          className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-7"
         >
           <AnimatePresence mode="wait">
             <motion.div
@@ -313,11 +313,13 @@ export const SkillsApp: React.FC<SkillsAppProps> = ({
                     </p>
                   </div>
 
-                  <DomainConstellation
-                    accentHex={selectedDomain.accentHex}
-                    seed={selectedDomain.constellationSeed}
-                    reducedMotion={reducedMotion}
-                  />
+                  <div className="hidden min-[400px]:block">
+                    <DomainConstellation
+                      accentHex={selectedDomain.accentHex}
+                      seed={selectedDomain.constellationSeed}
+                      reducedMotion={reducedMotion}
+                    />
+                  </div>
                 </div>
 
                 {/* Redesigned Dark Emerald Glass Skill Cards Grid */}
@@ -334,11 +336,13 @@ export const SkillsApp: React.FC<SkillsAppProps> = ({
                           duration: 0.24,
                           delay: reducedMotion ? 0 : Math.min(idx * 0.025, 0.28),
                         }}
+                        onClick={() => setInspectedSkill(skill)}
                         onMouseEnter={() => setInspectedSkill(skill)}
                         onMouseLeave={() => setInspectedSkill(null)}
                         onFocus={() => setInspectedSkill(skill)}
                         onBlur={() => setInspectedSkill(null)}
                         tabIndex={0}
+                        role="button"
                         style={{
                           borderColor: isInspected
                             ? `${selectedDomain.accentHex}85`
@@ -412,7 +416,7 @@ export const SkillsApp: React.FC<SkillsAppProps> = ({
                     </div>
                   ) : (
                     <p className="font-mono text-[10.5px] text-[#CBE3DB]/65">
-                      Hover or focus any skill tile to inspect documented context across Sarah&apos;s projects and internships.
+                      Tap, hover, or focus any skill tile to inspect documented context across Sarah&apos;s projects and internships.
                     </p>
                   )}
                 </div>

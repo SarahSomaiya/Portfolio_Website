@@ -126,7 +126,7 @@ export const ResearchPaperReader: React.FC<ResearchPaperReaderProps> = ({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         style={{ backgroundColor: paper.paperTintHex }}
-        className="relative mx-auto max-w-3xl overflow-hidden rounded-xl border border-[#D4AF63]/45 px-6 py-8 sm:px-12 sm:py-11 text-[#1B1618] shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
+        className="relative mx-auto max-w-3xl overflow-hidden rounded-xl border border-[#D4AF63]/45 px-4 py-6 sm:px-12 sm:py-11 text-[#1B1618] shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
       >
         {/* Subtle physical paper texture + spine accent */}
         <div
@@ -161,7 +161,7 @@ export const ResearchPaperReader: React.FC<ResearchPaperReaderProps> = ({
               </span>
             </div>
 
-            <h1 className="mt-4 font-editorial text-3xl sm:text-4xl font-bold leading-[1.14] tracking-[-0.01em] text-[#140F11]">
+            <h1 className="mt-4 font-editorial text-2xl sm:text-4xl font-bold leading-[1.16] tracking-[-0.01em] text-[#140F11]">
               {paper.title}
             </h1>
 

@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Battery,
   BatteryCharging,
+  BatteryFull,
+  BatteryLow,
+  BatteryMedium,
   Compass,
   LogOut,
   Music,
@@ -8,9 +12,15 @@ import {
   Volume2,
   VolumeX,
   Wifi,
+  WifiOff,
 } from "lucide-react";
 import { usePortfolioSettings } from "../../components/PortfolioContext";
 import { unlockAudio } from "../utils/soundEngine";
+import {
+  useBatteryStatus,
+  useLocalClock,
+  useNetworkStatus,
+} from "../hooks/useDeviceStatus";
 
 interface SystemMenuBarProps {
   activeAppLabel: string | null;
@@ -33,14 +43,11 @@ export const SystemMenuBar: React.FC<SystemMenuBarProps> = ({
     musicVolume,
     setMusicVolume,
   } = usePortfolioSettings();
-  const [now, setNow] = useState<Date>(() => new Date());
+  const isOnline = useNetworkStatus();
+  const battery = useBatteryStatus();
+  const { now, timeZone, locale } = useLocalClock("minute");
   const [audioMenuOpen, setAudioMenuOpen] = useState<boolean>(false);
   const audioPopoverRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 15000);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     if (!audioMenuOpen) return;
@@ -60,31 +67,68 @@ export const SystemMenuBar: React.FC<SystemMenuBarProps> = ({
     };
   }, [audioMenuOpen]);
 
-  const formattedDate = new Intl.DateTimeFormat(undefined, {
+  const formattedDate = new Intl.DateTimeFormat(locale, {
     weekday: "short",
     month: "short",
     day: "numeric",
+    timeZone,
   }).format(now);
 
-  const formattedTime = new Intl.DateTimeFormat(undefined, {
+  const formattedTime = new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone,
   }).format(now);
 
+  const tzAbbrev = (() => {
+    try {
+      return new Intl.DateTimeFormat(locale, {
+        timeZone,
+        timeZoneName: "short",
+      })
+        .formatToParts(now)
+        .find((p) => p.type === "timeZoneName")?.value;
+    } catch {
+      return undefined;
+    }
+  })();
+
   const isAllMuted = soundMuted && musicMuted;
+
+  const renderBatteryIcon = () => {
+    if (battery.level === null) {
+      return <Battery className="h-3.5 w-3.5 text-slate-400 transition-colors duration-300" />;
+    }
+    if (battery.charging) {
+      return <BatteryCharging className="h-3.5 w-3.5 text-[#57DDBB] transition-colors duration-300" />;
+    }
+    if (battery.level <= 20) {
+      return <BatteryLow className="h-3.5 w-3.5 text-amber-400 transition-colors duration-300" />;
+    }
+    if (battery.level <= 65) {
+      return <BatteryMedium className="h-3.5 w-3.5 text-[#B99AFF] transition-colors duration-300" />;
+    }
+    return <BatteryFull className="h-3.5 w-3.5 text-[#57DDBB] transition-colors duration-300" />;
+  };
+
+  const batteryLabel = battery.level !== null ? `${battery.level}%` : "--%";
+  const batteryTitle =
+    battery.level !== null
+      ? `Battery: ${battery.level}%${battery.charging ? " (Charging)" : ""}`
+      : "Battery status unavailable in this browser";
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 flex h-8 items-center justify-between border-b border-white/10 bg-[#060911]/80 px-3 sm:px-5 text-[11px] text-slate-200 backdrop-blur-xl select-none">
       {/* Left: SARAH PORTFOLIO Logo + Workspace Indicator */}
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="flex items-center gap-2 font-space text-[12px] font-semibold tracking-[0.04em] text-white">
-          <span className="h-2 w-2 rounded-full bg-[#B99AFF] shadow-[0_0_8px_#7650D8]" />
+      <div className="flex items-center gap-3 min-w-0 shrink-0">
+        <div className="flex items-center gap-2 whitespace-nowrap font-space text-[12px] font-semibold tracking-[0.04em] text-white">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-[#B99AFF] shadow-[0_0_8px_#7650D8]" />
           <span>SARAH PORTFOLIO</span>
         </div>
 
-        <span className="hidden sm:inline text-white/20">/</span>
+        <span className="hidden lg:inline text-white/20">/</span>
 
-        <span className="hidden sm:inline truncate font-manrope text-[11px] font-medium text-slate-300/80">
+        <span className="hidden lg:inline truncate font-manrope text-[11px] font-medium text-slate-300/80">
           {activeAppLabel ? activeAppLabel : "Personal Workspace"}
         </span>
       </div>
@@ -192,19 +236,45 @@ export const SystemMenuBar: React.FC<SystemMenuBarProps> = ({
         </div>
 
         <span
-          className="hidden sm:inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-slate-300"
-          title="Local Workspace Connected"
+          role="status"
+          aria-live="polite"
+          data-status-network={isOnline ? "online" : "offline"}
+          className={`hidden sm:inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors duration-300 ${
+            isOnline ? "text-slate-300" : "text-rose-300"
+          }`}
+          title={
+            isOnline
+              ? "Browser connection state: Online"
+              : "Browser connection state: Offline"
+          }
         >
-          <Wifi className="h-3 w-3 text-[#B99AFF]" />
-          <span className="hidden lg:inline">LOCAL</span>
+          {isOnline ? (
+            <Wifi className="h-3 w-3 text-[#B99AFF] transition-colors duration-300" />
+          ) : (
+            <WifiOff className="h-3 w-3 text-rose-400 transition-colors duration-300" />
+          )}
+          <span className="hidden lg:inline">{isOnline ? "ONLINE" : "OFFLINE"}</span>
         </span>
 
         <span
-          className="hidden md:inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-slate-300"
-          title="Power Status"
+          data-status-battery={battery.level !== null ? `${battery.level}` : "unavailable"}
+          data-status-charging={battery.charging === true ? "true" : "false"}
+          className="hidden md:inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-slate-300 transition-colors duration-300"
+          title={batteryTitle}
+          aria-label={batteryTitle}
         >
-          <BatteryCharging className="h-3.5 w-3.5 text-[#57DDBB]" />
-          <span>100%</span>
+          {renderBatteryIcon()}
+          <span
+            className={`tabular-nums transition-colors duration-300 ${
+              battery.level === null
+                ? "text-slate-400"
+                : !battery.charging && battery.level <= 20
+                ? "text-amber-300"
+                : "text-slate-200"
+            }`}
+          >
+            {batteryLabel}
+          </span>
         </span>
 
         {onReplayTour && (
@@ -232,18 +302,29 @@ export const SystemMenuBar: React.FC<SystemMenuBarProps> = ({
         <button
           type="button"
           onClick={onLockScreen}
-          className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
           title="Log out & replay opening"
         >
-          <LogOut className="h-3 w-3" />
+          <LogOut className="h-3 w-3 shrink-0" />
           <span className="hidden sm:inline">Log Out</span>
         </button>
 
         <div className="h-3.5 w-px bg-white/10" />
 
-        <div className="flex items-center gap-2 font-mono text-[10.5px] text-slate-200">
-          <span className="hidden sm:inline text-slate-400">{formattedDate}</span>
+        <div
+          data-status-timezone={timeZone ?? "local"}
+          title={
+            timeZone
+              ? `Local time (${timeZone}${tzAbbrev ? ` · ${tzAbbrev}` : ""})`
+              : "Local device time"
+          }
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[10.5px] text-slate-200"
+        >
+          <span className="hidden lg:inline text-slate-400">{formattedDate}</span>
           <span className="tabular-nums font-medium">{formattedTime}</span>
+          {tzAbbrev && (
+            <span className="hidden xl:inline text-[9.5px] text-[#B99AFF]/85">{tzAbbrev}</span>
+          )}
         </div>
 
         {/* Small Profile Identity Chip */}

@@ -409,7 +409,7 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
       initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: reducedMotion ? 0.2 : 0.65, ease: [0.16, 1, 0.3, 1] }}
-      className="relative min-h-screen w-full overflow-hidden bg-[#04060C] text-white"
+      className="relative h-[100dvh] w-full overflow-y-auto overflow-x-hidden md:h-auto md:min-h-screen md:overflow-hidden bg-[#04060C] text-white"
     >
       {/* Desktop Wallpaper (owned solely by desktop; unaffected by open application windows) */}
       <DesktopWallpaper reducedMotion={reducedMotion} liveWallpaper={liveWallpaper} />
@@ -432,7 +432,7 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
       {/* Balanced Desktop Layer: Upper-Left Profile Card + Right Clock/Calendar */}
       <main
         aria-label="SARAH PORTFOLIO Desktop Workspace"
-        className="relative z-10 px-4 pt-12 pb-36 sm:px-6 sm:pt-14"
+        className="relative z-10 px-3 pt-11 pb-28 sm:px-6 sm:pt-14 md:pb-36"
       >
         <DesktopWidgets
           onOpenApp={openOrFocusApp}

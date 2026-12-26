@@ -22,7 +22,9 @@ export const DesktopWallpaper: React.FC<DesktopWallpaperProps> = ({
   const useVideo = liveWallpaper && !reducedMotion && !videoError;
 
   useEffect(() => {
-    if (reducedMotion) {
+    const isTouchOrSmall =
+      window.innerWidth < 768 || window.matchMedia("(hover: none)").matches;
+    if (reducedMotion || isTouchOrSmall) {
       setParallax({ x: 0, y: 0 });
       return;
     }
@@ -113,7 +115,7 @@ export const DesktopWallpaper: React.FC<DesktopWallpaperProps> = ({
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           onCanPlay={() => setVideoReady(true)}
           onPlaying={() => setVideoReady(true)}
           onError={() => setVideoError(true)}

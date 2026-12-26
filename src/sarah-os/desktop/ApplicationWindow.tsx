@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, MotionStyle } from "framer-motion";
-import { Maximize2, Minimize2, Minus, X } from "lucide-react";
+import { ChevronLeft, Maximize2, Minimize2, Minus, X } from "lucide-react";
 import { DesktopAppId, getAppMeta } from "../types/workspace";
 import { AppGlyph } from "./AppGlyph";
 
@@ -91,10 +91,10 @@ export const ApplicationWindow: React.FC<ApplicationWindowProps> = ({
   const windowStyle: MotionStyle = useFullViewportFrame
     ? {
         zIndex: win.zIndex,
-        left: isMobile ? 8 : 14,
-        top: 40,
-        width: isMobile ? "calc(100vw - 16px)" : "calc(100vw - 28px)",
-        height: isMobile ? "calc(100vh - 134px)" : "calc(100vh - 148px)",
+        left: isMobile ? 6 : 14,
+        top: isMobile ? 38 : 40,
+        width: isMobile ? "calc(100vw - 12px)" : "calc(100vw - 28px)",
+        height: isMobile ? "calc(100dvh - 134px)" : "calc(100vh - 148px)",
       }
     : {
         zIndex: win.zIndex,
@@ -192,56 +192,88 @@ export const ApplicationWindow: React.FC<ApplicationWindowProps> = ({
         onDoubleClick={() => {
           if (!isMobile) onToggleMaximize(win.id);
         }}
-        className={`flex h-9 shrink-0 items-center justify-between border-b border-white/10 bg-white/[0.035] px-3.5 select-none ${
-          useFullViewportFrame ? "" : "cursor-grab active:cursor-grabbing"
-        }`}
+        className={`flex shrink-0 items-center justify-between border-b border-white/10 bg-white/[0.035] select-none ${
+          isMobile ? "h-11 px-2.5" : "h-9 px-3.5"
+        } ${useFullViewportFrame ? "" : "cursor-grab active:cursor-grabbing"}`}
       >
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onClose(win.id)}
-            aria-label={`Close ${meta.shortTitle}`}
-            title="Close"
-            className="group flex h-3 w-3 items-center justify-center rounded-full bg-rose-500/85 text-black transition hover:bg-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-400/60"
-          >
-            <X className="h-2 w-2 opacity-0 group-hover:opacity-100" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onMinimize(win.id)}
-            aria-label={`Minimize ${meta.shortTitle}`}
-            title="Minimize to Dock"
-            className="group flex h-3 w-3 items-center justify-center rounded-full bg-amber-400/85 text-black transition hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/60"
-          >
-            <Minus className="h-2 w-2 opacity-0 group-hover:opacity-100" />
-          </button>
-          {!isMobile && (
+        {isMobile ? (
+          <>
             <button
               type="button"
-              onClick={() => onToggleMaximize(win.id)}
-              aria-label={win.maximized ? `Restore ${meta.shortTitle}` : `Maximize ${meta.shortTitle}`}
-              title={win.maximized ? "Restore" : "Maximize"}
-              className="group flex h-3 w-3 items-center justify-center rounded-full bg-emerald-400/85 text-black transition hover:bg-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-300/60"
+              onClick={() => onMinimize(win.id)}
+              aria-label={`Back from ${meta.shortTitle}`}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 font-manrope text-[11.5px] font-medium text-slate-100 active:bg-white/15"
             >
-              {win.maximized ? (
-                <Minimize2 className="h-2 w-2 opacity-0 group-hover:opacity-100" />
-              ) : (
-                <Maximize2 className="h-2 w-2 opacity-0 group-hover:opacity-100" />
-              )}
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Back</span>
             </button>
-          )}
-        </div>
 
-        <div className="flex items-center gap-2 min-w-0">
-          <span style={{ color: meta.accent }}>
-            <AppGlyph id={win.id} className="h-3.5 w-3.5" />
-          </span>
-          <span className="truncate font-mono text-[11px] font-medium tracking-wider text-slate-100">
-            {meta.label}
-          </span>
-        </div>
+            <div className="flex items-center gap-1.5 min-w-0 px-2">
+              <span style={{ color: meta.accent }}>
+                <AppGlyph id={win.id} className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate font-mono text-[11px] font-medium tracking-wider text-slate-100">
+                {meta.label}
+              </span>
+            </div>
 
-        <span className="hidden sm:inline w-10" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => onClose(win.id)}
+              aria-label={`Close ${meta.shortTitle}`}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-400/30 bg-rose-500/15 text-rose-200 active:bg-rose-500/30"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onClose(win.id)}
+                aria-label={`Close ${meta.shortTitle}`}
+                title="Close"
+                className="group flex h-3 w-3 items-center justify-center rounded-full bg-rose-500/85 text-black transition hover:bg-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-400/60"
+              >
+                <X className="h-2 w-2 opacity-0 group-hover:opacity-100" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onMinimize(win.id)}
+                aria-label={`Minimize ${meta.shortTitle}`}
+                title="Minimize to Dock"
+                className="group flex h-3 w-3 items-center justify-center rounded-full bg-amber-400/85 text-black transition hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/60"
+              >
+                <Minus className="h-2 w-2 opacity-0 group-hover:opacity-100" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleMaximize(win.id)}
+                aria-label={win.maximized ? `Restore ${meta.shortTitle}` : `Maximize ${meta.shortTitle}`}
+                title={win.maximized ? "Restore" : "Maximize"}
+                className="group flex h-3 w-3 items-center justify-center rounded-full bg-emerald-400/85 text-black transition hover:bg-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-300/60"
+              >
+                {win.maximized ? (
+                  <Minimize2 className="h-2 w-2 opacity-0 group-hover:opacity-100" />
+                ) : (
+                  <Maximize2 className="h-2 w-2 opacity-0 group-hover:opacity-100" />
+                )}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 min-w-0">
+              <span style={{ color: meta.accent }}>
+                <AppGlyph id={win.id} className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate font-mono text-[11px] font-medium tracking-wider text-slate-100">
+                {meta.label}
+              </span>
+            </div>
+
+            <span className="hidden sm:inline w-10" aria-hidden="true" />
+          </>
+        )}
       </div>
 
       {/* Scrollable Window Body */}

@@ -7,9 +7,11 @@ import {
   Volume2,
   VolumeX,
   Wifi,
+  WifiOff,
 } from "lucide-react";
 import { OpeningPhase } from "../types/workspace";
 import { usePortfolioSettings } from "../../components/PortfolioContext";
+import { useNetworkStatus } from "../hooks/useDeviceStatus";
 import { ProfilePortrait } from "./ProfilePortrait";
 import { NeuralAuroraBackdrop } from "./NeuralAuroraBackdrop";
 import {
@@ -45,6 +47,7 @@ export const LoginDisplay: React.FC<LoginDisplayProps> = ({
   reducedMotion,
 }) => {
   const { soundMuted, setSoundMuted } = usePortfolioSettings();
+  const isOnline = useNetworkStatus();
   const [typedCount, setTypedCount] = useState<number>(0);
 
   // Automated cursor choreography
@@ -302,14 +305,14 @@ export const LoginDisplay: React.FC<LoginDisplayProps> = ({
         duration: isEntering ? (reducedMotion ? 0.25 : 0.95) : 0.55,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="relative z-20 mx-auto w-full max-w-[660px] px-4"
+      className="relative z-20 mx-auto w-full max-w-[660px] px-3 sm:px-4"
     >
       {/* MacBook Precision Glass Bezel Frame matching outside 3D Neural Workspace */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#B99AFF]/32 bg-[#080711] p-[8px] shadow-[0_32px_95px_rgba(0,0,0,0.92),0_0_75px_rgba(118,80,216,0.22)] sm:rounded-[26px] sm:p-[10px]">
+      <div className="relative overflow-hidden rounded-[22px] border border-[#B99AFF]/32 bg-[#080711] p-[6px] shadow-[0_32px_95px_rgba(0,0,0,0.92),0_0_75px_rgba(118,80,216,0.22)] sm:rounded-[26px] sm:p-[10px]">
         {/* Inner Display Panel: Neural Aurora Atmospheric Environment */}
         <div
           ref={panelRef}
-          className="relative flex min-h-[430px] flex-col overflow-hidden rounded-[15px] border border-[#C4A7FF]/22 px-5 pb-6 pt-3.5 shadow-[inset_0_0_54px_rgba(124,58,237,0.18)] sm:min-h-[468px] sm:rounded-[18px] sm:px-8"
+          className="relative flex min-h-[380px] max-h-[calc(100dvh-5.5rem)] flex-col overflow-y-auto overflow-x-hidden rounded-[15px] border border-[#C4A7FF]/22 px-4 pb-5 pt-3 shadow-[inset_0_0_54px_rgba(124,58,237,0.18)] sm:min-h-[468px] sm:max-h-none sm:overflow-hidden sm:rounded-[18px] sm:px-8 sm:pb-6 sm:pt-3.5"
         >
           {/* Scoped Neural Aurora Particle, Nebula & Edge-Node Background */}
           <NeuralAuroraBackdrop reducedMotion={reducedMotion} />
@@ -355,9 +358,17 @@ export const LoginDisplay: React.FC<LoginDisplayProps> = ({
                 {soundMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
                 <span className="hidden sm:inline">{soundMuted ? "Muted" : "Sound"}</span>
               </button>
-              <span className="inline-flex items-center gap-1 text-[11px] text-[#B99AFF]/85">
-                <Wifi className="h-3.5 w-3.5 text-[#7DD3FC]/85" />
-                <span className="hidden sm:inline">Local</span>
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] transition-colors duration-300 ${
+                  isOnline ? "text-[#B99AFF]/85" : "text-rose-300"
+                }`}
+              >
+                {isOnline ? (
+                  <Wifi className="h-3.5 w-3.5 text-[#7DD3FC]/85" />
+                ) : (
+                  <WifiOff className="h-3.5 w-3.5 text-rose-400" />
+                )}
+                <span className="hidden sm:inline">{isOnline ? "Online" : "Offline"}</span>
               </span>
               <button
                 type="button"
@@ -399,7 +410,7 @@ export const LoginDisplay: React.FC<LoginDisplayProps> = ({
 
                   <h1
                     style={{ fontFamily: "'Lobster', Georgia, cursive" }}
-                    className="mt-1.5 font-lobster text-[34px] font-normal leading-[1.16] tracking-[0.015em] text-[#F7F4FF] sm:text-[40px]"
+                    className="mt-1.5 font-lobster text-[30px] font-normal leading-[1.16] tracking-[0.015em] text-[#F7F4FF] sm:text-[40px]"
                   >
                     Welcome back.
                   </h1>
@@ -414,7 +425,7 @@ export const LoginDisplay: React.FC<LoginDisplayProps> = ({
                   </div>
 
                   {/* Automated Masked Passcode Input + Tactile Enter Button */}
-                  <form onSubmit={handleManualSubmit} className="mt-6 w-full max-w-[280px]">
+                  <form onSubmit={handleManualSubmit} className="mt-5 sm:mt-6 w-full max-w-[260px] sm:max-w-[280px]">
                     <label htmlFor="sarah-os-pass" className="sr-only">
                       Simulated workspace passcode
                     </label>
@@ -434,7 +445,7 @@ export const LoginDisplay: React.FC<LoginDisplayProps> = ({
                         type="submit"
                         aria-label="Submit login"
                         disabled={isLoading}
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#7DD3FC]/50 ${
+                        className={`flex h-8 w-8 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#7DD3FC]/50 ${
                           typedCount > 0
                             ? "bg-[#7DD3FC]/90 text-[#100B20] shadow-[0_0_14px_rgba(125,211,252,0.45)] hover:bg-[#BAE6FD]"
                             : "bg-[#B99AFF]/18 text-[#F4F0FF]/85 hover:bg-[#B99AFF]/30"
@@ -452,7 +463,7 @@ export const LoginDisplay: React.FC<LoginDisplayProps> = ({
                         disabled={isLoading}
                         onClick={triggerLogin}
                         style={{ fontFamily: "'Nunito Sans', system-ui, sans-serif" }}
-                        className={`relative inline-flex w-full items-center justify-center rounded-full border px-5 py-2.5 font-nunito text-[14px] font-bold leading-none tracking-[0.01em] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#7DD3FC]/60 ${
+                        className={`relative inline-flex min-h-[44px] sm:min-h-0 w-full items-center justify-center rounded-full border px-5 py-3 sm:py-2.5 font-nunito text-[14px] font-bold leading-none tracking-[0.01em] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#7DD3FC]/60 ${
                           buttonPressed
                             ? "translate-y-[1px] scale-[0.975] border-[#F4F0FF]/80 bg-[#C4A7FF] text-[#100B20] shadow-[inset_0_1px_2px_rgba(16,11,32,0.22),0_0_28px_rgba(185,154,255,0.48)]"
                             : cursorStage === "hovering"

@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
-const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+import { getLocalizedWeekdayLabels, useLocalClock } from "../hooks/useDeviceStatus";
 
 export const CalendarApp: React.FC = () => {
-  const today = new Date();
+  const { now: today, timeZone, locale } = useLocalClock("minute");
+  const weekdays = getLocalizedWeekdayLabels(locale, timeZone);
   const [viewDate, setViewDate] = useState<Date>(
     () => new Date(today.getFullYear(), today.getMonth(), 1)
   );
@@ -14,9 +14,10 @@ export const CalendarApp: React.FC = () => {
   const firstDayOfWeek = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-  const monthLabel = new Intl.DateTimeFormat(undefined, {
+  const monthLabel = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
+    timeZone,
   }).format(viewDate);
 
   const cells: (number | null)[] = [
@@ -52,8 +53,8 @@ export const CalendarApp: React.FC = () => {
       </div>
 
       <div className="mt-3 grid grid-cols-7 gap-1 text-center font-mono text-[10px]">
-        {WEEKDAYS.map((d) => (
-          <div key={d} className="pb-1 text-slate-500">
+        {weekdays.map((d, idx) => (
+          <div key={`${d}-${idx}`} className="pb-1 text-slate-500">
             {d}
           </div>
         ))}
@@ -79,11 +80,12 @@ export const CalendarApp: React.FC = () => {
       <div className="mt-3 border-t border-white/10 pt-2 font-mono text-[10px] text-slate-400">
         TODAY:{" "}
         <span className="text-cyan-300">
-          {new Intl.DateTimeFormat(undefined, {
+          {new Intl.DateTimeFormat(locale, {
             weekday: "short",
             month: "short",
             day: "numeric",
             year: "numeric",
+            timeZone,
           }).format(today)}
         </span>
       </div>
